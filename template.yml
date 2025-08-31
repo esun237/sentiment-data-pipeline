@@ -1,0 +1,63 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Sentiment Analysis Pipeline (S3 -> Lambda -> Comprehend -> S3)
+
+Globals:
+  Function:
+    Timeout: 60
+
+Resources:
+  RawBucket:
+    Type: AWS::S3::Bucket
+
+  ProcessedBucket:
+    Type: AWS::S3::Bucket
+
+  SentimentFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: lambda_function.lambda_handler
+      Runtime: python3.12
+      Environment:
+        Variables:
+          OUTPUT_BUCKET: !Ref ProcessedBucket
+      Policies:
+        - ComprehendFullAccess
+        - S3CrudPolicy:   # full CRUD access on processed bucket
+            BucketName: !Ref ProcessedBucket
+        - Statement:      # explicit read access (wildcard avoids dependency loop)
+            - Effect: Allow
+              Action:
+                - s3:GetObject
+                - s3:GetObjectVersion
+              Resource: "arn:aws:s3:::*/*"
+            - Effect: Allow
+              Action:
+                - s3:ListBucket
+              Resource: "arn:aws:s3:::*"
+      Events:
+        S3Upload:
+          Type: S3
+          Properties:
+            Bucket: !Ref RawBucket
+            Events: s3:ObjectCreated:*
+
+Outputs:
+  RawBucketName:
+    Description: "The S3 bucket where you upload raw feedback files"
+    Value: !Ref RawBucket
+
+  ProcessedBucketName:
+    Description: "The S3 bucket where processed sentiment results are stored"
+    Value: !Ref ProcessedBucket
+
+  LambdaName:
+    Description: "The name of the Lambda function"
+    Value: !Ref SentimentFunction
+
+  LambdaRoleArn:
+    Description: "IAM Role ARN used by the Lambda function"
+    Value: !GetAtt SentimentFunctionRole.Arn
+
+

@@ -1,0 +1,35 @@
+# SAM build artifacts
+.aws-sam/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+.venv/
+env/
+venv/
+ENV/
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# IDE/editor settings
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Test output
+.coverage
+.pytest_cache/
+htmlcov/
+
+# AWS CLI credentials (never commit!)
+.aws/
+
+

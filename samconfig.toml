@@ -1,0 +1,9 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "sentiment-pipeline-v3"
+resolve_s3 = true
+s3_prefix = "sentiment-pipeline-v3"
+region = "ap-southeast-2"
+capabilities = "CAPABILITY_IAM"
+image_repositories = []
